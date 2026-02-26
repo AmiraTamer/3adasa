@@ -1,0 +1,119 @@
+
+<div class="min-h-screen bg-[#0a0a0a]">
+    <app-blog-section1></app-blog-section1>
+    <div class="sticky top-20 z-40 bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-[#262626]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="relative w-full md:w-80  text-neutral-400 ">
+                    <input placeholder="ابحث في المقالات..."  [(ngModel)]="searchTerm" (ngModelChange)="filterPost()"
+                        class="input-dark rounded-2xl w-full px-5 py-3 pr-12 border border-zinc-700 focus:border-orange-500 focus:outline-none" type="text" value="">
+                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                 <div class="flex flex-wrap justify-center gap-2">
+                    <!-- <button
+                        class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 bg-linear-to-r from-orange-500 to-orange-600 text-white">جميع
+                        المقالات
+                        </button> -->
+
+                    @for (cat of category; track $index){
+                    <button (click)="filterPost(cat.name)"
+                        class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 text-white cursor-pointer  "
+                        [class]="selectedCategory === cat.name ? 'bg-linear-to-r from-orange-500 to-orange-600' : 'bg-[#161616] text-neutral-400 border border-[#262626] hover:border-orange-500/30'">
+                        {{cat.name}}</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-36.5">
+        <div class="mb-8 flex items-center justify-between">
+            <p class="text-neutral-400">عرض <span class="font-bold text-white">{{filteredPostsArray.length}}</span> مقالات</p>
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-[#161616] border border-[#262626] rounded-xl p-1">
+                    <button (click)="setView('grid')" class="p-2 rounded-lg transition-all duration-300" [class]="viewMode ==='grid' ?  'bg-orange-500 text-white' :' text-neutral-400 hover:text-white' "
+                        title="عرض شبكي"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                            </path>
+                        </svg></button>
+                    <button (click)="setView('list')" class="p-2 rounded-lg transition-all duration-300 " [class]="viewMode ==='list' ?  'bg-orange-500 text-white' :' text-neutral-400 hover:text-white' "
+                        title="عرض قائمة"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                @if (selectedCategory !== 'الجميع' || searchTerm) {
+                    <button (click)="clearInput()" class="text-sm text-neutral-500 hover:text-orange-500 flex items-center gap-1 transition-colors"><svg
+                            class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>مسح الفلاتر</button>
+                }
+            </div>
+        </div>
+        @if (paginatedPostsArray.length > 0) {
+
+        <div 
+        [ngClass]="
+          viewMode === 'grid'
+        ? 'grid md:grid-cols-2 lg:grid-cols-3 gap-8'
+       : 'flex flex-col gap-6'">
+            @for (post of paginatedPostsArray; track post.id) {
+            <app-card [data]="post" [routerLink]="['/blog', post.slug]"></app-card>
+            }
+
+        </div>
+        }@else {
+
+        <div class="text-center py-20">
+            <div
+                class="w-24 h-24 bg-[#161616] border border-[#262626] rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white mb-3">لا توجد مقالات</h3>
+            <p class="text-neutral-400 mb-6">حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.</p>
+            <button (click)="clearInput()" class="btn-primary inline-flex items-center gap-2"><svg class="w-5 h-5"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                    </path>
+                </svg>إعادة تعيين الفلاتر</button>
+        </div>
+
+        }
+        @if (totalPages > 1) {
+
+        <div class="flex justify-center items-center gap-2 mt-12">
+            <button (click)="paginatedPost(currentPage - 1)" [disabled]="currentPage === 1"
+                class="p-3 rounded-xl border transition-all duration-300 bg-[#161616] border-[#262626] text-white hover:border-orange-500/50 hover:bg-[#1a1a1a]"><svg
+                    class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    [class.cursor-not-allowed]="currentPage === 1" [class.opacity-40]="currentPage === 1">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg></button>
+            <div class="flex items-center gap-1">
+                @for (page of pageNumbers; track $index) {
+                <button (click)="paginatedPost(page)"
+                    class="min-w-11 h-11 rounded-xl text-sm font-medium transition-all duration-300"
+                    [class]="(currentPage === page ? ' bg-linear-to-r from-orange-500 to-orange-600 text-white' :' bg-[#161616] text-neutral-400 border border-[#262626] hover:border-orange-500/50 hover:text-white' )">{{page}}</button>
+                }
+
+            </div>
+            <button (click)="paginatedPost(currentPage + 1)" [disabled]="currentPage === totalPages"
+                class="p-3 rounded-xl border transition-all duration-300 bg-[#161616] border-[#262626] text-white hover:border-orange-500/50 hover:bg-[#1a1a1a]"><svg
+                    class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    [class.cursor-not-allowed]="currentPage === totalPages"
+                    [class.opacity-40]="currentPage === totalPages">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg></button>
+        </div>
+        <p class="text-center text-neutral-500 mt-4 text-sm">صفحة {{currentPage}} من {{totalPages}}</p>
+        }
+    </div>
+</div>
